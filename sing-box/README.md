@@ -1,12 +1,13 @@
 # sing-box 配置维护与上游更新
 
-> 上游版本核对日期：2026-11-23；规则集链接验证日期：2026-10-24。配置由 `box.json` 与 Sub-Store 脚本 `sub-store.js` 共同生成；完整运行配置取决于订阅节点及脚本处理结果。
+> 上游版本核对日期：2026-11-27；规则集链接验证日期：2026-10-24。配置由 `box.json` 与 Sub-Store 脚本 `sub-store.js` 共同生成；完整运行配置取决于订阅节点及脚本处理结果。
 
 ## 上游版本
 
-- **最新稳定版：v1.14.4**，发布于 2026-10-24（UTC）。官方发布说明为修复与改进。
-- **最新预览版：v1.15.0-alpha.13**，发布于 2026-10-24（UTC）。官方发布说明同为修复与改进；预览版不是生产稳定基线。
-- 1.15 预览系列自 alpha.3 起引入 sing-tun 自有 TCP/IP 协议栈，并弃用 TUN 的 `stack` 字段。当前模板没有显式设置该字段；继续不为预览版添加未经验证的行为，也不把预览变化描述为 v1.14.4 稳定版特性。
+- **最新稳定版：v1.14.5**，发布于 2026-11-27（UTC）。发布说明更新 NaiveProxy 至 `154.0.8037.49-2`，并修复 Linux 桌面客户端 SFL 与 CLI 包冲突：SFL 包已改名为 `sfl`，不再安装 `/usr/bin/sing-box`；现有 SFL 用户升级前需移除旧的 `sing-box` 包一次，daemon 数据会保留。
+- **最新已发布预览版：v1.15.0-alpha.14**，发布于 2026-11-27（UTC）。发布说明移除 Go 1.25 支持（编译 sing-box 1.15.0 至少需要 Go 1.26.11）、更新 quic-go 至 v0.66.0 和 Tailscale 至 v1.106.1，并包含与稳定版相同的 Linux SFL 包冲突修复及其他修复改进。
+- 官方 `testing` 分支的变更日志已出现 **1.15.0-alpha.15** 条目，但截至本次核查还没有对应的 Git tag 或 GitHub Release；该条目目前仅写明修复与改进，应视为未正式发布的分支状态，而不是已发布预览版。
+- 1.15 预览系列自 alpha.3 起引入 sing-tun 自有 TCP/IP 协议栈，并弃用 TUN 的 `stack` 字段。当前模板没有显式设置该字段；本轮发布说明没有要求本仓库迁移配置字段，因此保留现有配置，不把预览变化描述为 v1.14.5 稳定版特性。
 
 ## 本仓库配置与维护结论
 
@@ -18,6 +19,7 @@
 
 ## 校验记录
 
+- **2026-11-27**：核对官方 GitHub Releases、tag 与 `testing` 分支变更日志；最新稳定版为 **v1.14.5**，最新已发布预览版为 **v1.15.0-alpha.14**。`testing` 分支已出现 alpha.15 变更日志条目，但还没有 alpha.15 tag/Release。两项已发布版本的说明没有要求当前模板进行配置迁移。本轮只更新上游核查文档，未重新运行生成脚本或 `sing-box check`；最近一次实际配置检查仍是下列 2026-11-23 记录。
 - **2026-11-23**：官方最新稳定版仍为 **v1.14.4**，最新预览版仍为 **v1.15.0-alpha.13**；使用官方 v1.14.4 实际运行 `sub-store.js`，分别输入空节点列表和一个测试 SOCKS5 节点；两份生成配置均通过 `sing-box check`。下载资产 SHA-256 与 GitHub Release API 的官方摘要一致；本轮无配置或生成脚本迁移项。
 - **2026-11-16**：使用官方 sing-box **v1.14.4** 实际运行 `sub-store.js`，分别输入空节点列表和一个测试 SOCKS5 节点；两份生成配置均通过 `sing-box check`，策略组非空且出口引用有效。另确认两份输出保留当前 TUN 地址、`route_address` 和 `loopback_address`。下载资产 SHA-256 与官方发布值一致。
 - **2026-10-24**：对 15 条 jsDelivr 规则集 URL 执行 HTTP Range GET，均返回 `206 Partial Content` 及非空 `application/octet-stream` 数据；用户确认测试 URL 可在手机上下载。
@@ -41,12 +43,15 @@
 | 2026-11-09 | 例行核查 | 稳定版及预览版未变化；新增 TUN 配置在空订阅和示例节点生成结果中均通过 v1.14.4 检查。 |
 | 2026-11-16 | 例行核查 | 稳定版及预览版未变化；当前 TUN 配置的空订阅和示例节点生成结果均通过 v1.14.4 检查。 |
 | 2026-11-23 | 例行核查 | 稳定版 v1.14.4 与预览版 v1.15.0-alpha.13 未变化；两种生成结果均通过稳定版检查，未发现迁移要求。 |
+| 2026-11-27 | v1.14.5（稳定）、v1.15.0-alpha.14（预览）；testing 分支出现 alpha.15（未发布） | alpha.14 提高编译 Go 最低版本并更新依赖；两版均修复 Linux SFL 与 CLI 包冲突。未发现当前配置模板需迁移的字段；alpha.15 尚无正式 tag/Release。 |
 
 ## 官方来源
 
-- [sing-box 稳定版 v1.14.4 发布说明](https://github.com/SagerNet/sing-box/releases/tag/v1.14.4)
-- [sing-box 预览版 v1.15.0-alpha.13 发布说明](https://github.com/SagerNet/sing-box/releases/tag/v1.15.0-alpha.13)
+- [sing-box 稳定版 v1.14.5 发布说明](https://github.com/SagerNet/sing-box/releases/tag/v1.14.5)
+- [sing-box 预览版 v1.15.0-alpha.14 发布说明](https://github.com/SagerNet/sing-box/releases/tag/v1.15.0-alpha.14)
 - [sing-box 上游发布列表](https://github.com/SagerNet/sing-box/releases)
+- [sing-box testing 分支官方变更日志](https://github.com/SagerNet/sing-box/blob/testing/docs/changelog.md)
+- [testing 分支当前版本更新提交](https://github.com/SagerNet/sing-box/commit/3bbe7d51778f91c2550e326f438f2674c591a14d)
 - [sing-box 官方变更日志](https://sing-box.sagernet.org/changelog/)
 - [sing-box TUN 官方配置说明](https://sing-box.sagernet.org/configuration/inbound/tun/)
 

@@ -1,6 +1,6 @@
 # Surge 配置维护与上游更新
 
-> 核对日期：2026-11-23。`Surge.conf` 是可直接导入 Surge 6（iOS/macOS）的完整配置模板；节点与订阅地址需使用者自行填写，规则集引用上游公开仓库地址，不随本仓库分发。
+> 核对日期：2026-11-30。`Surge.conf` 是可直接导入 Surge 6（iOS/macOS）的完整配置模板；节点与订阅地址需使用者自行填写，规则集引用上游公开仓库地址，不随本仓库分发。
 
 ## 上游版本
 
@@ -8,7 +8,7 @@
 - **授权变化（6.0 起）：** Surge iOS 6 不再提供免费层级，新用户 7 天试用后需购买授权；Home 新首页、Profile History、MCP 服务端三项新功能需有效更新订阅，其余功能与全部代理协议随更新提供。
 - **Surge Mac 6.12.0 正式版**（2026-11-17 发布，与 Surge iOS 6 共享引擎）：新增 **`vless` 代理协议**——RAW / WebSocket / gRPC / XHTTP 传输，TLS / REALITY / VLESS Encryption（`encryption`，ML-KEM-768 + X25519）加密，支持 `xtls-rprx-vision` 流与 `vless://` 分享链接导入；另新增 `ws-http-upgrade=true`（VMess / Trojan / VLESS 切 HTTPUpgrade 传输）、TrustTunnel `client-random-auth-key`、加密 DNS 跟随 `dns-follow-interface`、DNS 查询 1 / 2 / 4 秒重发、5 秒无应答即失败。手册：https://manual.nssurge.com/policies/vless.html 。**Surge iOS 6.0.1 / Mac 6.12.0+ 可用 VLESS**，5.23.0 不支持。
 - **Surge Mac 6.11.0 正式版**（2026-11-10 发布）：新增 `[MITM] server-certificates`（用自有证书解密指定域名，适合证书锁定 / 不信任用户 CA 的 App）、`[General] log-file-size-limit`（日志文件大小上限，单位 MB，未设置时 iOS 默认 50 MB、Mac 默认 200 MB）、`socks5-listen` 支持 `username:password@` 认证。
-- **Surge Mac 6.13.0 Beta**（2026-11-19 发布，iOS 随后跟进）：新增 `client-fingerprint`（TLS-over-TCP 代理发送真实客户端 ClientHello：`apple-26` / `chromium-155` / `auto`（默认，即 `apple-26`）/ `none`（旧行为），适用于 HTTPS / SOCKS5-TLS / HTTP/2 / TrustTunnel / Trojan / AnyTLS 及带 TLS 或 REALITY 的 VMess / VLESS）、`ech-config`（Encrypted Client Hello，需自行提供 ECHConfigList，不可与 REALITY 同用）；Smart Group 改进（出口更稳、故障切换更快、按首兆字节耗时评分，**无需改配置**）。
+- **Surge Mac 6.13.0 Beta**（2026-11-19 发布，最新 Build 12950，2026-11-26；iOS 随后跟进）：新增 `client-fingerprint`（TLS-over-TCP 代理发送真实客户端 ClientHello：`apple-26` / `chromium-155` / `auto`（默认，即 `apple-26`）/ `none`（旧行为），适用于 HTTPS / SOCKS5-TLS / HTTP/2 / TrustTunnel / Trojan / AnyTLS 及带 TLS 或 REALITY 的 VMess / VLESS）、`ech-config`（Encrypted Client Hello，需自行提供 ECHConfigList，不可与 REALITY 同用）；Smart Group 改进（出口更稳、故障切换更快、按首兆字节耗时评分，**无需改配置**）。Build 12950 新增：WireGuard `private-key-keystore-name`（私钥放 keystore，不写明文 `private-key`，跨设备同步可用各自不同的密钥）、Tailscale `listen-port`（直连 UDP 走固定端口）、`ecn` 扩展到 TCP 代理（macOS 15+ / iOS 18+）、[Map Local] 远程文件 `update-interval`（0 为 24 小时默认、负值关闭自动更新）、PROCESS-NAME 规则 `include-children`（同时匹配 App 子进程与系统服务，Mac）。
 - **Surge tvOS 6.0**（与 iOS 6 同期发布）：新引擎上 Apple TV，启动页重构，Ponte 多通道配置。
 - **Surge iOS 6 引擎其他能力**（与 Mac 6.11 / 6.12 共享）：MCP 服务端（`http-api` + `http-api-mcp = true`，让 AI 客户端控制 Surge，默认关闭）、配置版本历史（Profile History）、规则集条目上限取消、内置 SOCKS5 支持 UDP 转发、QUIC 自适应拦截（仅拦截能回落 TCP 的 App）、Tailscale 出口节点与子网路由、WireGuard 监听端口、`$response.trailers`。
 - **Surge 测试版新特性 [IP Rewrite]**：在 VIF 的 IP 层按目标地址处理数据包（`reflect` / `reject` / `drop`），先于任何规则与策略生效。来源：NobyDa 频道 https://t.me/NobyDa/1141 ；本仓库 `surge/LocalDevVPN.module` 即该帖示例模块（本机开发回环），已接入 `Surge.conf` 的 `[Module]` 段。**该模块需含 [IP Rewrite] 的版本（5.23.0+ / Surge 6 均已支持）**。
@@ -18,10 +18,10 @@
   - AI：`OpenAI` / `Claude` / `Anthropic` / `Gemini` / `Copilot` → 🤖 AI 助手策略组
 - **模块**：`[Module]` 段仅引用 `LocalDevVPN.module`（测试版特性示例），通过 `raw.githubusercontent.com/zhihenglu/SurgeModule/master/surge/` 直引，随本仓库更新自动生效；本仓库自有模块未接入本配置。
 
-## 本轮适配结论（2026-11-23）
+## 本轮适配结论（2026-11-30）
 
-- **上游头条变化：Surge iOS 6 已上架 App Store（6.0.1，约 11 月 20 日），取代 5.23.0 成为稳定版；Surge Mac 6.12.0 正式版 11 月 17 日发布；Surge tvOS 6.0 同期发布。** 配置头部的适用版本与 VLESS / MCP 注释已按新稳定版改写；规则集地址、规则分类（AI / 国际 / 国内）与策略组结构均无上游破坏性变化，`[Rule]` 段保持不变。
-- 新版本能力以**注释示例**形式预置在配置中，默认不启用，需要时取消注释即可：`block-quic = all-proxy`（全局 QUIC 策略，5.14.6+）、`http-api` + `http-api-mcp`（Surge 6 MCP，密钥即全部权限、仅限可信网络；Home、Profile History、MCP 三项需有效更新订阅）、MASQUE 代理行（5.22.0+）、`event-script` 事件脚本（5.22.0+）、组级 `underlying-proxy` 代理链说明（5.22.0+）、VLESS 代理示例三行（RAW + REALITY + Vision、WebSocket + TLS、XHTTP + REALITY，另附 `encryption` 与 `ws-http-upgrade` 说明，**现已是 App Store 6.0.1 / Mac 6.12.0+ 稳定版能力**）、`[MITM] server-certificates`（6.11.0+）、`[General] log-file-size-limit`（6.11.0+）；本轮新增：`client-fingerprint` 与 `ech-config` 注释示例（6.13.0 Beta，Mac；iOS 随后跟进；前者默认 auto 即 apple-26，显式设置才需改行，后者需自行提供 ECHConfigList）。
+- **上游头条变化：Surge Mac 6.13.0 Beta 出新构建 Build 12950（2026-11-26），6.13.0 仍为测试版；稳定版无变化——Surge iOS 仍为 6.0.1（App Store，11 月 19 日）、Surge Mac 仍为 6.12.0（11 月 17 日）。** Build 12950 的新参数已按注释示例预置在配置中，默认不启用；规则集地址、规则分类（AI / 国际 / 国内）与策略组结构均无上游破坏性变化，`[Rule]` 段除一条注释示例外保持不变。
+- 本轮新增注释示例：`ecn`（TCP 代理，6.13.0 Beta，macOS 15+ / iOS 18+）、WireGuard `private-key-keystore-name` 与 Tailscale `listen-port`（6.13.0 Beta，说明文字形式预置，本配置未建对应段落）、[Map Local] 远程文件 `update-interval`（6.13.0 Beta，Mac）、PROCESS-NAME 规则 `include-children`（6.13.0 Beta，Mac）。其余既有注释示例不变：`block-quic = all-proxy`（全局 QUIC 策略，5.14.6+）、`http-api` + `http-api-mcp`（Surge 6 MCP，密钥即全部权限、仅限可信网络；Home、Profile History、MCP 三项需有效更新订阅）、MASQUE 代理行（5.22.0+）、`event-script` 事件脚本（5.22.0+）、组级 `underlying-proxy` 代理链说明（5.22.0+）、VLESS 代理示例三行（RAW + REALITY + Vision、WebSocket + TLS、XHTTP + REALITY，另附 `encryption` 与 `ws-http-upgrade` 说明，**App Store 6.0.1 / Mac 6.12.0+ 稳定版能力**）、`[MITM] server-certificates`（6.11.0+）、`[General] log-file-size-limit`（6.11.0+）、`client-fingerprint` 与 `ech-config`（6.13.0 Beta；前者默认 auto 即 apple-26，显式设置才需改行，后者需自行提供 ECHConfigList）。
 - `extended-matching` 仍需 Surge 5.8.0+；Surge 6 已取消规则集条目上限，本配置的规则量级不受影响。
 
 ## 本仓库配置与维护结论

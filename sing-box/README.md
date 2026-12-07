@@ -1,23 +1,24 @@
 # sing-box 配置维护与上游更新
 
-> 上游版本核对日期：2026-11-30；规则集链接验证日期：2026-10-24。配置由 `box.json` 与 Sub-Store 脚本 `sub-store.js` 共同生成；完整运行配置取决于订阅节点及脚本处理结果。
+> 上游版本核对日期：2026-12-07；规则集链接验证日期：2026-10-24。配置由 `box.json` 与 Sub-Store 脚本 `sub-store.js` 共同生成；完整运行配置取决于订阅节点及脚本处理结果。
 
 ## 上游版本
 
-- **最新稳定版：v1.14.6**，发布于 2026-11-28（UTC）。官方发布说明为修复与改进。
-- **最新已发布预览版：v1.15.0-alpha.15**，发布于 2026-11-28（UTC）；发布说明为修复与改进。此前 alpha.14 将 sing-box 1.15.0 编译最低版本提高至 Go 1.26.11，更新 quic-go 与 Tailscale，并修复 Linux 桌面客户端 SFL 与 CLI 包冲突：SFL 包改名为 `sfl`，不再安装 `/usr/bin/sing-box`。
-- 1.15 预览系列自 alpha.3 起引入 sing-tun 自有 TCP/IP 协议栈，并弃用 TUN 的 `stack` 字段。当前模板没有显式设置该字段；本轮发布说明没有要求本仓库迁移配置字段，因此保留现有配置，不把预览变化描述为 v1.14.6 稳定版特性。
+- **最新稳定版：v1.14.8**，发布于 2026-12-06（UTC）。官方发布说明为修复与改进。
+- **最新已发布预览版：v1.15.0-alpha.17**，发布于 2026-12-06（UTC），更新 Tailscale 至 `v1.106.3`，并包含其他修复与改进。alpha.16（12 月 1 日）说明为修复与改进；此前 alpha.14 将 sing-box 1.15.0 编译最低版本提高至 Go 1.26.11，更新 quic-go 与 Tailscale，并修复 Linux 桌面客户端 SFL 与 CLI 包冲突：SFL 包改名为 `sfl`，不再安装 `/usr/bin/sing-box`。
+- 1.15 预览系列自 alpha.3 起引入 sing-tun 自有 TCP/IP 协议栈，并弃用 TUN 的 `stack` 字段。当前模板没有显式设置该字段；v1.14.8 与 alpha.17 发布说明没有要求本仓库迁移配置字段，因此保留现有配置，不把预览变化描述为稳定版特性。
 
 ## 本仓库配置与维护结论
 
 - `box.json` 是含空地区策略组的模板；`sub-store.js` 会填充订阅节点与策略组、清理失效 `detour`，并为无匹配节点的组补入兼容出口。模板不能单独代表订阅生成后的完整运行配置。
-- 当前 TUN 配置包含 `172.19.0.1/30`、`fdfe:dcba:9876::1/126`、`route_address: 10.7.0.1/32` 与 `loopback_address: 10.7.0.1`。官方文档注明 `route_address` 自 v1.10.0、`loopback_address` 自 v1.12.0 支持；v1.14.6 对生成结果的配置检查通过。启用 `auto_route` 时 `route_address` 用自定义路由替代默认路由；当前只列出 `10.7.0.1/32`，实际设备上的路由及 loopback 连通效果未测试，本轮保留配置、不扩展路由。
-- 当前 DNS、路由规则使用非 legacy 的 `action` 语法，规则集使用二进制 `srs` 格式。v1.14.6 与 alpha.15 发布说明均未指出本模板需要迁移的规则字段；本轮不改动配置或生成脚本。
+- 当前 TUN 配置包含 `172.19.0.1/30`、`fdfe:dcba:9876::1/126`、`route_address: 10.7.0.1/32` 与 `loopback_address: 10.7.0.1`。官方文档注明 `route_address` 自 v1.10.0、`loopback_address` 自 v1.12.0 支持；v1.14.8 对生成结果的配置检查通过。启用 `auto_route` 时 `route_address` 用自定义路由替代默认路由；当前只列出 `10.7.0.1/32`，实际设备上的路由及 loopback 连通效果未测试，本轮保留配置、不扩展路由。
+- 当前 DNS、路由规则使用非 legacy 的 `action` 语法，规则集使用二进制 `srs` 格式。v1.14.8 与 alpha.17 发布说明均未指出本模板需要迁移的规则字段；本轮不改动配置或生成脚本。
 - `box.json` 中 15 条规则集 URL 已使用 jsDelivr CDN 地址（`https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/<path>`）；规则集内容、格式及其余配置保持不变。非规则集用途的 UI 下载地址不在该调整范围。
 - 节点名处理与分组逻辑保持不变：台区旗帜统一映射为 `🇨🇳` 并补齐旗帜与名称间的空格；日本组可纳入韩国节点，美国组可纳入德国、澳大利亚及英国节点。
 
 ## 校验记录
 
+- **2026-12-07**：官方最新稳定版为 **v1.14.8**，最新预览版为 **v1.15.0-alpha.17**；使用官方 v1.14.8 实际运行 `sub-store.js`，分别输入空节点列表和一个测试 SOCKS5 节点；两份生成配置均通过 `sing-box check`。下载资产 SHA-256 与 GitHub Release API 官方摘要一致；配置与生成脚本无迁移项。
 - **2026-11-30**：官方最新稳定版为 **v1.14.6**，最新预览版为 **v1.15.0-alpha.15**；使用官方 v1.14.6 实际运行 `sub-store.js`，分别输入空节点列表和一个测试 SOCKS5 节点；两份生成配置均通过 `sing-box check`。下载资产 SHA-256 与 GitHub Release API 的官方摘要一致；配置与生成脚本无迁移项。
 - **2026-11-27**：核对官方 GitHub Releases、tag 与 `testing` 分支变更日志；最新稳定版为 **v1.14.5**，最新已发布预览版为 **v1.15.0-alpha.14**。`testing` 分支已出现 alpha.15 变更日志条目，但还没有 alpha.15 tag/Release。两项已发布版本的说明没有要求当前模板进行配置迁移。本轮只更新上游核查文档，未重新运行生成脚本或 `sing-box check`；最近一次实际配置检查仍是下列 2026-11-23 记录。
 - **2026-11-23**：官方最新稳定版仍为 **v1.14.4**，最新预览版仍为 **v1.15.0-alpha.13**；使用官方 v1.14.4 实际运行 `sub-store.js`，分别输入空节点列表和一个测试 SOCKS5 节点；两份生成配置均通过 `sing-box check`。下载资产 SHA-256 与 GitHub Release API 的官方摘要一致；本轮无配置或生成脚本迁移项。
@@ -45,14 +46,16 @@
 | 2026-11-23 | 例行核查 | 稳定版 v1.14.4 与预览版 v1.15.0-alpha.13 未变化；两种生成结果均通过稳定版检查，未发现迁移要求。 |
 | 2026-11-27 | v1.14.5（稳定）、v1.15.0-alpha.14（预览）；testing 分支出现 alpha.15（未发布） | alpha.14 提高编译 Go 最低版本并更新依赖；两版均修复 Linux SFL 与 CLI 包冲突。未发现当前配置模板需迁移的字段；alpha.15 尚无正式 tag/Release。 |
 | 2026-11-28 | v1.14.6（稳定）、v1.15.0-alpha.15（预览） | 两个版本发布说明均为修复与改进；本轮使用 v1.14.6 对空订阅及示例节点生成结果进行检查，未发现配置迁移要求。 |
+| 2026-12-01 | v1.14.7（稳定）、v1.15.0-alpha.16（预览） | 两个版本发布说明均为修复与改进；未发现配置迁移要求。 |
+| 2026-12-06 | v1.14.8（稳定）、v1.15.0-alpha.17（预览） | alpha.17 更新 Tailscale 至 v1.106.3；两个版本未列出本模板相关字段变化。12 月 7 日使用 v1.14.8 验证生成结果通过。 |
 
 ## 官方来源
 
-- [sing-box 稳定版 v1.14.6 发布说明](https://github.com/SagerNet/sing-box/releases/tag/v1.14.6)
-- [sing-box 预览版 v1.15.0-alpha.15 发布说明](https://github.com/SagerNet/sing-box/releases/tag/v1.15.0-alpha.15)
+- [sing-box 稳定版 v1.14.8 发布说明](https://github.com/SagerNet/sing-box/releases/tag/v1.14.8)
+- [sing-box 预览版 v1.15.0-alpha.17 发布说明](https://github.com/SagerNet/sing-box/releases/tag/v1.15.0-alpha.17)
 - [sing-box 上游发布列表](https://github.com/SagerNet/sing-box/releases)
 - [sing-box testing 分支官方变更日志](https://github.com/SagerNet/sing-box/blob/testing/docs/changelog.md)
-- [testing 分支当前版本更新提交](https://github.com/SagerNet/sing-box/commit/3bbe7d51778f91c2550e326f438f2674c591a14d)
+- [sing-box v1.15.0-alpha.17 对应提交](https://github.com/SagerNet/sing-box/commit/fcb5e9cd7eff1c0db45843c2e446783df2f7683e)
 - [sing-box 官方变更日志](https://sing-box.sagernet.org/changelog/)
 - [sing-box TUN 官方配置说明](https://sing-box.sagernet.org/configuration/inbound/tun/)
 

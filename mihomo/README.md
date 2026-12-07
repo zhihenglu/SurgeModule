@@ -1,11 +1,11 @@
 # Mihomo 配置维护与上游更新
 
-> 核对日期：2026-11-30。`mihomo.json` 是 Sub-Store 配置生成脚本；生成的完整配置及节点列表取决于运行时订阅输入。
+> 核对日期：2026-12-07。`mihomo.json` 是 Sub-Store 配置生成脚本；生成的完整配置及节点列表取决于运行时订阅输入。
 
 ## 上游版本
 
 - **最新稳定版：v1.19.34**，发布于 2026-11-11（UTC）。新增 Snell v6 入站/出站、Shadowsocks listener 多用户及 CLI `ss-password` 生成；修复包括 TUN 自动路由规则、较新 Go 版本下的 TFO、SOCKS 域名长度计算、HTTP CONNECT 缓冲数据及 EasyTier 数据面等问题。
-- **最新预发布通道：Prerelease-Alpha**（滚动预览，不是固定的语义化版本号）。官方页面显示最近同步于 2026-11-29 09:21:43（CST）。本次增加 GOST relay WebSocket 支持，以及 XHTTP 可选 `max-receive-buffer-per-stream` 接收窗口配置；还包含 Mieru 更新，并修复 XHTTP 系统时钟异常初始化、Tailscale 地址、Hysteria 分片、VMess WebSocket 握手验证及 DNS 网络重置期间的在途查询等问题。
+- **最新预发布通道：Prerelease-Alpha**（滚动预览，不是固定的语义化版本号）。官方页面显示最近同步于 2026-12-05 08:22:11（CST）。本次新增修复：零字节关闭连接不再污染 sniffer skipList；TUIC outbound 现在会在拨号时正确应用已有 `ech-opts`。此前 Alpha 还加入 GOST relay WebSocket 支持和可选 XHTTP `max-receive-buffer-per-stream` 接收窗口，并修复 XHTTP、Tailscale、Hysteria、VMess 与 DNS 等问题。
 - v1.19.34 的 TUN 自动路由修复通过更新内置 `sing-tun` 到 v0.4.29 带入，涉及 IPv6 自动路由规则优先级/顺序以及不支持内核 IPv6 时的严格路由处理。当前模板启用 IPv6、`tun.auto-route` 和 `strict-route`，因此该引擎修复相关；它没有要求增加或迁移 Mihomo 配置字段。本模板继续显式设置 `tun.stack: mixed`，并保持未设置 `tun.dns-mode`，避免改变既有平台相关 DNS 行为。
 
 ## 本仓库配置更新结论
@@ -15,10 +15,12 @@
 - Alpha 新增可选 `fake-ip-disable-mapping`；关闭映射会改变 `real-ip` 过滤结果后续按域名参与路由的行为。本模板的 `cn_domain` 规则集范围较广，不适合仅按“小量过滤 IP”的用例推断应关闭映射，因此不加入该 Alpha 字段。
 - Alpha 修正的是 Mihomo 默认 Fake-IP 过滤列表中的 `dns.msftncsi.com`、`www.msftncsi.com` 拼写。本脚本采用显式自定义过滤规则；目前没有确认目标设备因 Windows NCSI 探测出现问题，因此不额外加入规则以避免改变解析行为。
 - Alpha 的 XHTTP `max-receive-buffer-per-stream` 是可选 HTTP/2 流接收窗口，留空沿用现有默认值；增大可能增加内存和负载延迟。GOST relay WebSocket 则只影响使用该协议的节点。本模板没有预设 XHTTP/GOST 节点参数，因此不添加这些 Alpha 专属选项或改动现有代理与 DNS 行为。
+- Alpha 的 TUIC ECH 修复是对已有 `ech-opts` 的拨号实现修正：此前配置了 ECH 也可能未在 TLS 握手中应用。本仓库脚本不定义 TUIC 节点参数，且本轮使用稳定版验证；无需改动模板。sniffer skipList 修复也不涉及用户配置字段。
 - 继续采用 `MetaCubeX/meta-rules-dat` 的 `.mrs` 规则集，并保留现有 DNS、分流、策略组、订阅节点筛选及空地区组处理逻辑；不以预发布内核替代稳定版作为验证基线。
 
 ## 校验记录
 
+- **2026-12-07**：官方最新稳定版仍为 **v1.19.34**；使用官方稳定版实际运行 `mihomo.json` 的 `main()` 分别生成空订阅及含一个测试 SOCKS5 节点的配置，两份结果执行 `mihomo -t` 均通过。下载资产 SHA-256 与 GitHub Release API 官方摘要一致；Alpha 变化已审阅，本轮无配置迁移项。
 - **2026-11-30**：官方最新稳定版仍为 **v1.19.34**；使用官方稳定版实际运行 `mihomo.json` 的 `main()` 分别生成空订阅及含一个测试 SOCKS5 节点的配置，两份结果执行 `mihomo -t` 均通过。下载资产 SHA-256 与 GitHub Release API 的官方摘要一致；Alpha 变更已审阅，本轮未发现应迁移到模板的配置字段。
 - **2026-11-23**：官方最新稳定版仍为 **v1.19.34**；使用官方稳定版实际运行 `mihomo.json` 的 `main()` 分别生成空订阅及含一个测试 SOCKS5 节点的配置，两份结果执行 `mihomo -t` 均通过。下载资产 SHA-256 与 GitHub Release API 的官方摘要一致；Alpha 变化已审阅，本轮不改生成脚本或配置行为。
 - **2026-11-16**：使用官方 Mihomo **v1.19.34**，通过 `mihomo.json` 的 `main()` 分别生成空订阅及含一个测试 SOCKS5 节点的配置；两者执行 `mihomo -t` 均通过。另确认 IPv6、`mixed` 栈、`auto-route`、`strict-route`、未设置 `dns-mode`、Fake-IP 规则动作、11 个 `.mrs` provider 及最终路由规则等输出不变量。下载资产 SHA-256 与官方发布值一致。
@@ -43,6 +45,8 @@
 | 2026-11-23 | 例行核查 | 稳定版仍为 v1.19.34；空订阅和示例节点生成结果均通过稳定版 `-t` 检查。 |
 | 2026-11-29 09:21:43（CST） | Prerelease-Alpha | 新增 GOST relay WebSocket 与 XHTTP 可选 HTTP/2 接收窗口；另含 Mieru 更新及 XHTTP、Tailscale、Hysteria、VMess、DNS 修复。本模板无需启用 Alpha 专属字段。 |
 | 2026-11-30 | 例行核查 | 稳定版仍为 v1.19.34；空订阅和示例 SOCKS5 节点生成结果均通过稳定版 `-t` 检查。 |
+| 2026-12-05 08:22:11（CST） | Prerelease-Alpha | 修复零字节关闭连接导致的 sniffer skipList 污染，并修复 TUIC outbound 拨号时未应用现有 `ech-opts`；不涉及本模板迁移。 |
+| 2026-12-07 | 例行核查 | 稳定版仍为 v1.19.34；空订阅和示例 SOCKS5 节点生成结果均通过稳定版 `-t` 检查。 |
 
 ## 上游来源
 
@@ -54,6 +58,8 @@
 - [Mihomo XHTTP 可选接收窗口](https://github.com/MetaCubeX/mihomo/pull/3331)
 - [Mihomo GOST relay WebSocket 支持](https://github.com/MetaCubeX/mihomo/pull/3507)
 - [Mihomo DNS 网络重置时清除在途查询](https://github.com/MetaCubeX/mihomo/pull/3533)
+- [Mihomo sniffer skipList 零字节连接修复](https://github.com/MetaCubeX/mihomo/pull/3550)
+- [Mihomo TUIC 正确应用 ECH 配置修复](https://github.com/MetaCubeX/mihomo/pull/3564)
 - [sing-tun v0.4.28 至 v0.4.29 变更](https://github.com/MetaCubeX/sing-tun/compare/v0.4.28...v0.4.29)
 - [Mihomo 上游发布列表](https://github.com/MetaCubeX/mihomo/releases)
 - [Mihomo TUN 官方配置说明](https://wiki.metacubex.one/en/config/inbound/tun/)
